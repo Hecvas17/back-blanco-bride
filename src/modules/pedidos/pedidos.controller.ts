@@ -1,6 +1,8 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { CreateAdicionalDto, CreatePedidoDto, CreateProductoDto, EstatusPedidoDto, EstatusProveedorDto, PedidosQueryDto, UpdateAdicionalDto, UpdatePedidoDto } from './pedidos.dto';
 import { PedidosService } from './pedidos.service';
+import { MAX_REFERENCIA_BYTES, REFERENCIA_MIME_TYPES, ReferenceUploadFile } from './pedidos-referencias-storage.service';
 
 @Controller('pedidos')
 export class PedidosController {
@@ -21,4 +23,21 @@ export class PedidosController {
   @Post(':pedidoId/adicionales') crearAdicional(@Param('pedidoId', ParseUUIDPipe) pedidoId: string, @Body() dto: CreateAdicionalDto) { return this.service.crearAdicional(pedidoId, dto); }
   @Patch(':pedidoId/adicionales/:adicionalId') actualizarAdicional(@Param('pedidoId', ParseUUIDPipe) pedidoId: string, @Param('adicionalId', ParseUUIDPipe) adicionalId: string, @Body() dto: UpdateAdicionalDto) { return this.service.actualizarAdicional(pedidoId, adicionalId, dto); }
   @Delete(':pedidoId/adicionales/:adicionalId') eliminarAdicional(@Param('pedidoId', ParseUUIDPipe) pedidoId: string, @Param('adicionalId', ParseUUIDPipe) adicionalId: string) { return this.service.eliminarAdicional(pedidoId, adicionalId); }
+
+  @Post(':pedidoId/referencias')
+  @UseInterceptors(FileInterceptor('file', {
+    limits: { fileSize: MAX_REFERENCIA_BYTES },
+    fileFilter: (_request, file, callback) => callback(REFERENCIA_MIME_TYPES.has(file.mimetype) ? null : new BadRequestException('Solo se permiten imágenes JPEG, PNG o WebP'), REFERENCIA_MIME_TYPES.has(file.mimetype)),
+  }))
+  crearReferencia(@Param('pedidoId', ParseUUIDPipe) pedidoId: string, @UploadedFile() file: ReferenceUploadFile) { return this.service.crearReferencia(pedidoId, file); }
+
+  @Get(':pedidoId/referencias') listarReferencias(@Param('pedidoId', ParseUUIDPipe) pedidoId: string) { return this.service.listarReferencias(pedidoId); }
+
+  @Get(':pedidoId/referencias/:referenciaId/archivo')
+  async archivoReferencia(@Param('pedidoId', ParseUUIDPipe) pedidoId: string, @Param('referenciaId', ParseUUIDPipe) referenciaId: string): Promise<StreamableFile> {
+    const file = await this.service.archivoReferencia(pedidoId, referenciaId);
+    return new StreamableFile(file.buffer, { type: file.tipoMime, disposition: `inline; filename="${file.nombreArchivo.replace(/[\\"\r\n]/g, '_')}"` });
+  }
+
+  @Delete(':pedidoId/referencias/:referenciaId') eliminarReferencia(@Param('pedidoId', ParseUUIDPipe) pedidoId: string, @Param('referenciaId', ParseUUIDPipe) referenciaId: string) { return this.service.eliminarReferencia(pedidoId, referenciaId); }
 }

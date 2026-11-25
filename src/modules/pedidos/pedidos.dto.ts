@@ -1,6 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsDateString, IsEmail, IsEnum, IsInt, IsNumber, IsOptional, IsString, IsUUID, Max, Min, ValidateNested } from 'class-validator';
-import { AlineacionBordado, DualTexto, EstatusBataEncaje, EstatusPedido, EstatusPedidoEncaje, EstatusProveedor, OpcionPantufla, TallaMascota, TipoCliente, TipoProducto } from '@prisma/client';
+import { AlineacionBordado, DualTexto, EstatusBataEncaje, EstatusPedido, EstatusPedidoEncaje, EstatusProveedor, ModoColorTexto, OpcionPantufla, TallaMascota, TipoCliente, TipoProducto } from '@prisma/client';
 
 const upper = ({ value }: { value: unknown }) => typeof value === 'string' ? value.toUpperCase() : value;
 
@@ -12,6 +12,8 @@ export class CreateProductoDto {
   @Transform(upper) @IsOptional() @IsEnum(EstatusProveedor) estatusProveedor?: EstatusProveedor;
   @IsOptional() @IsUUID() colorId?: string;
   @IsOptional() @IsUUID() colorTextoId?: string;
+  @Transform(upper) @IsOptional() @IsEnum(ModoColorTexto) colorTextoModo?: ModoColorTexto;
+  @IsOptional() @IsString() colorTextoPersonalizado?: string | null;
   @IsOptional() @IsUUID() tallaId?: string;
   @IsOptional() @IsString() texto?: string;
   @IsOptional() @IsString() bordadoFrontal?: string;

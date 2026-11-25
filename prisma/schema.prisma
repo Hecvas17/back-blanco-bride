@@ -36,6 +36,12 @@ enum AlineacionBordado {
   DERECHA
 }
 
+enum ModoColorTexto {
+  CATALOGO
+  NINGUNO
+  PERSONALIZADO
+}
+
 enum TipoProducto {
   BATA_NORMAL
   BATA_INFANTIL
@@ -236,29 +242,31 @@ model PedidoAdicional {
 }
 
 model PedidoProducto {
-  id                String             @id @default(uuid()) @db.Uuid
-  pedidoId          String             @map("pedido_id") @db.Uuid
-  adicionalId       String?            @map("adicional_id") @db.Uuid
-  grupoProductoId   String?            @map("grupo_producto_id") @db.Uuid
-  tipo              TipoProducto
-  cantidad          Int                @default(1)
-  precioUnitario    Decimal            @default(0) @map("precio_unitario") @db.Decimal(12, 2)
-  proveedorId       String?            @map("proveedor_id") @db.Uuid
-  estatusProveedor  EstatusProveedor   @default(PENDIENTE) @map("estatus_proveedor")
-  colorId           String?            @map("color_id") @db.Uuid
-  colorTextoId      String?            @map("color_texto_id") @db.Uuid
-  tallaId           String?            @map("talla_id") @db.Uuid
-  texto             String?
-  bordadoFrontal    String?            @map("bordado_frontal")
-  bordadoPosterior  String?            @map("bordado_posterior")
-  alineacionBordado AlineacionBordado? @map("alineacion_bordado")
-  observaciones     String?
-  tipoEncajeId      String?            @map("tipo_encaje_id") @db.Uuid
-  estatusBataEncaje EstatusBataEncaje? @map("estatus_bata_encaje")
-  tallaMascota      TallaMascota?      @map("talla_mascota")
-  opcionPantufla    OpcionPantufla?    @map("opcion_pantufla")
-  creadoEn          DateTime           @default(now()) @map("creado_en")
-  actualizadoEn     DateTime           @updatedAt @map("actualizado_en")
+  id                      String             @id @default(uuid()) @db.Uuid
+  pedidoId                String             @map("pedido_id") @db.Uuid
+  adicionalId             String?            @map("adicional_id") @db.Uuid
+  grupoProductoId         String?            @map("grupo_producto_id") @db.Uuid
+  tipo                    TipoProducto
+  cantidad                Int                @default(1)
+  precioUnitario          Decimal            @default(0) @map("precio_unitario") @db.Decimal(12, 2)
+  proveedorId             String?            @map("proveedor_id") @db.Uuid
+  estatusProveedor        EstatusProveedor   @default(PENDIENTE) @map("estatus_proveedor")
+  colorId                 String?            @map("color_id") @db.Uuid
+  colorTextoId            String?            @map("color_texto_id") @db.Uuid
+  colorTextoModo          ModoColorTexto?    @map("color_texto_modo")
+  colorTextoPersonalizado String?            @map("color_texto_personalizado") @db.Text
+  tallaId                 String?            @map("talla_id") @db.Uuid
+  texto                   String?
+  bordadoFrontal          String?            @map("bordado_frontal")
+  bordadoPosterior        String?            @map("bordado_posterior")
+  alineacionBordado       AlineacionBordado? @map("alineacion_bordado")
+  observaciones           String?
+  tipoEncajeId            String?            @map("tipo_encaje_id") @db.Uuid
+  estatusBataEncaje       EstatusBataEncaje? @map("estatus_bata_encaje")
+  tallaMascota            TallaMascota?      @map("talla_mascota")
+  opcionPantufla          OpcionPantufla?    @map("opcion_pantufla")
+  creadoEn                DateTime           @default(now()) @map("creado_en")
+  actualizadoEn           DateTime           @updatedAt @map("actualizado_en")
 
   pedido     Pedido           @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   adicional  PedidoAdicional? @relation(fields: [adicionalId], references: [id], onDelete: Cascade)
